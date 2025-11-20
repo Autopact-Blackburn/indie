@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Indie Dealer Lite - CRM & Stock</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0b0b10;
+      --bg-soft: #15151d;
+      --bg-softer: #1f1f2a;
+      --fg: #f5f5f7;
+      --muted: #a0a3b1;
+      --accent: #2f81ff;
+      --accent-soft: rgba(47, 129, 255, 0.15);
+      --danger: #ff4b6a;
+      --border: #2a2a3a;
+      --shadow: 0 14px 35px rgba(0, 0, 0, 0.65);
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f5f8;
+      --bg-soft: #ffffff;
+      --bg-softer: #f0f1f5;
+      --fg: #14141f;
+      --muted: #55586a;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --danger: #dc2626;
+      --border: #d4d4dd;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top left, #22223b, #000000 55%);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1200px;
+      margin: 18px;
+      background: var(--bg-soft);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 36px);
+    }
+
+    header {
+      padding: 14px 18px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(
+        135deg,
+        rgba(47, 129, 255, 0.12),
+        transparent
+      );
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 20%, #ffffff, #2f81ff 60%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill strong {
+      color: var(--fg);
+    }
+
+    .theme-toggle {
+      border-radius: 999px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      background: var(--bg-softer);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .theme-toggle span {
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .theme-toggle span.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    nav {
+      border-bottom: 1px solid var(--border);
+      padding: 4px 10px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    nav button span.icon {
+      font-size: 14px;
+    }
+
+    nav button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    main {
+      padding: 10px 14px 14px;
+      overflow-y: auto;
+      flex: 1;
+      background: radial-gradient(
+          circle at bottom right,
+          rgba(47, 129, 255, 0.08),
+          transparent 55%
+        ),
+        var(--bg);
+    }
+
+    section {
+      display: none;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .section-subtitle {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .layout-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      header {
+        align-items: flex-start;
+      }
+      .header-right {
+        justify-content: flex-start;
+      }
+    }
+
+    .card {
+      background: var(--bg-soft);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 10px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 8px;
+      font-size: 12px;
+    }
+
+    form .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    input,
+    select,
+    textarea {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      background: var(--bg-softer);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    textarea {
+      min-height: 48px;
+      resize: vertical;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #666a;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    button.primary,
+    button.secondary,
+    button.danger,
+    button.ghost {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #38bdf8);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    button.secondary {
+      background: var(--bg-softer);
+      color: var(--fg);
+      border-color: var(--border);
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    button.small {
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    thead {
+      background: rgba(15, 23, 42, 0.5);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th,
+    td {
+      padding: 6px 6px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      vertical-align: middle;
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    tr:nth-child(even) td {
+      background: rgba(148, 163, 184, 0.04);
+    }
+
+    .status-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-retail {
+      background: rgba(22, 163, 74, 0.1);
+      border-color: rgba(34, 197, 94, 0.6);
+      color: #4ade80;
+    }
+
+    .status-wholesale {
+      background: rgba(234, 179, 8, 0.1);
+      border-color: rgba(250, 204, 21, 0.6);
+      color: #facc15;
+    }
+
+    .status-sold {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: rgba(59, 130, 246, 0.7);
+      color: #93c5fd;
+    }
+
+    .status-recon {
+      background: rgba(244, 114, 182, 0.08);
+      border-color: rgba(236, 72, 153, 0.5);
+      color: #f9a8d4;
+    }
+
+    .table-container {
+      margin-top: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: linear-gradient(
+          to bottom,
+          rgba(15, 23, 42, 0.8),
+          rgba(15, 23, 42, 0.9)
+        ),
+        var(--bg-soft);
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .toolbar input {
+      font-size: 11px;
+      padding: 4px 7px;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-card {
+      background: var(--bg-soft);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 8px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .inline-hint {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .danger-text {
+      color: var(--danger);
+      font-size: 11px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="app-shell">
+    <header>
+      <div class="brand-block">
+        <div class="brand-icon">ID</div>
+        <div class="brand-text">
+          <h1 id="dealership-name">Indie Dealer Lite</h1>
+          <p>Local-only CRM & stock hub for small used car yards</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="pill">
+          <span>Storage:</span> <strong>Browser only</strong>
+        </div>
+        <div class="pill">
+          <span>Backups:</span> <span>Use Export CSV regularly</span>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button">
+          <span class="active" data-theme-option="dark">🌙 Dark</span>
+          <span data-theme-option="light">☀️ Light</span>
+        </button>
+      </div>
+    </header>
+
+    <nav>
+      <button class="active" data-section="stock">
+        <span class="icon">🚗</span> Stock
+      </button>
+      <button data-section="leads">
+        <span class="icon">📞</span> Leads
+      </button>
+      <button data-section="crm">
+        <span class="icon">👤</span> CRM
+      </button>
+      <button data-section="reports">
+        <span class="icon">📊</span> Reports
+      </button>
+      <button data-section="settings">
+        <span class="icon">⚙️</span> Settings
+      </button>
+    </nav>
+
+    <main>
+      <!-- STOCK SECTION -->
+      <section id="stock" class="active">
+        <div class="section-header">
+          <div>
+            <h2>Stock Management</h2>
+            <div class="section-subtitle">
+              Add & manage current and sold vehicles. Data is stored only in
+              this browser.
+            </div>
+          </div>
+          <div class="chip-row">
+            <span class="chip"
+              >Tip: Use Export CSV regularly as a backup.</span
+            >
+          </div>
+        </div>
+
+        <div class="layout-grid">
+          <div class="card">
+            <h3 id="stock-form-title">Add Vehicle</h3>
+            <form id="stockForm">
+              <input type="hidden" id="stock-id" />
+              <label>
+                Stock #
+                <input
+                  id="stock-stockNumber"
+                  type="text"
+                  placeholder="e.g. U12345"
+                />
+              </label>
+              <label>
+                Status
+                <select id="stock-status">
+                  <option value="Retail">Retail</option>
+                  <option value="Reconditioning">Reconditioning</option>
+                  <option value="Wholesale">Wholesale</option>
+                  <option value="Sold">Sold</option>
+                </select>
+              </label>
+              <label>
+                Make
+                <input id="stock-make" type="text" placeholder="Kia" />
+              </label>
+              <label>
+                Model
+                <input id="stock-model" type="text" placeholder="Sportage" />
+              </label>
+              <label>
+                Variant
+                <input
+                  id="stock-variant"
+                  type="text"
+                  placeholder="GT-Line AWD"
+                />
+              </label>
+              <label>
+                Year
+                <input
+                  id="stock-year"
+                  type="number"
+                  min="1980"
+                  max="2100"
+                  placeholder="2021"
+                />
+              </label>
+              <label>
+                Odometer (km)
+                <input
+                  id="stock-odometer"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="35000"
+                />
+              </label>
+              <label>
+                List Price ($)
+                <input
+                  id="stock-price"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="38990"
+                />
+              </label>
+              <label>
+                Cost ($)
+                <input
+                  id="stock-cost"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="33000"
+                />
+              </label>
+              <label>
+                Acquired
+                <input id="stock-acquired" type="date" />
+              </label>
+              <label class="full">
+                Notes
+                <textarea
+                  id="stock-notes"
+                  placeholder="Reconditioning, damage, previous owner, etc."
+                ></textarea>
+              </label>
+              <div class="full btn-row">
+                <button class="primary" type="submit">
+                  💾 Save vehicle
+                </button>
+                <button
+                  class="secondary"
+                  type="button"
+                  id="stock-reset-btn"
+                >
+                  ➕ New / Clear
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <span class="badge">Stock list</span>
+                <input
+                  id="stock-search"
+                  type="text"
+                  placeholder="Search make / model / stock #"
+                />
+                <select id="stock-filter-status">
+                  <option value="">All statuses</option>
+                  <option value="Retail">Retail</option>
+                  <option value="Reconditioning">Reconditioning</option>
+                  <option value="Wholesale">Wholesale</option>
+                  <option value="Sold">Sold</option>
+                </select>
+              </div>
+              <div class="toolbar-group">
+                <button
+                  class="ghost small"
+                  type="button"
+                  id="stock-export-btn"
+                >
+                  ⬇️ Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Stock #</th>
+                    <th>Vehicle</th>
+                    <th>Year</th>
+                    <th>Odo</th>
+                    <th>Status</th>
+                    <th>Price</th>
+                    <th>Gross*</th>
+                    <th>Days</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="stock-table-body"></tbody>
+              </table>
+            </div>
+            <p class="inline-hint">
+              *Gross = List price - Cost (rough indicator only).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEADS SECTION -->
+      <section id="leads">
+        <div class="section-header">
+          <div>
+            <h2>Lead Management</h2>
+            <div class="section-subtitle">
+              Track enquiries from all sources and move them through the funnel.
+            </div>
+          </div>
+          <div class="chip-row">
+            <span class="chip">Status flow: New → Contacted → Sold/Lost</span>
+          </div>
+        </div>
+
+        <div class="layout-grid">
+          <div class="card">
+            <h3 id="lead-form-title">Add Lead</h3>
+            <form id="leadForm">
+              <input type="hidden" id="lead-id" />
+              <label>
+                Customer name
+                <input
+                  id="lead-name"
+                  type="text"
+                  placeholder="Jane Smith"
+                />
+              </label>
+              <label>
+                Mobile
+                <input
+                  id="lead-phone"
+                  type="tel"
+                  placeholder="04xx xxx xxx"
+                />
+              </label>
+              <label>
+                Email
+                <input
+                  id="lead-email"
+                  type="email"
+                  placeholder="name@example.com"
+                />
+              </label>
+              <label>
+                Source
+                <select id="lead-source">
+                  <option value="">Select source</option>
+                  <option value="Walk-in">Walk-in</option>
+                  <option value="Phone">Phone</option>
+                  <option value="Website">Website</option>
+                  <option value="Carsales">Carsales</option>
+                  <option value="Facebook">Facebook</option>
+                  <option value="Referral">Referral</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>
+                Vehicle of interest
+                <input
+                  id="lead-vehicle"
+                  type="text"
+                  placeholder="e.g. Sportage GT-Line"
+                />
+              </label>
+              <label>
+                Status
+                <select id="lead-status">
+                  <option value="New">New</option>
+                  <option value="Contacted">Contacted</option>
+                  <option value="Appointment">Appointment</option>
+                  <option value="Test Drive">Test Drive</option>
+                  <option value="Negotiation">Negotiation</option>
+                  <option value="Sold">Sold</option>
+                  <option value="Lost">Lost</option>
+                </select>
+              </label>
+              <label>
+                Assigned to
+                <input
+                  id="lead-assigned"
+                  type="text"
+                  placeholder="Salesperson name"
+                />
+              </label>
+              <label>
+                Date
+                <input id="lead-date" type="date" />
+              </label>
+              <label class="full">
+                Notes
+                <textarea
+                  id="lead-notes"
+                  placeholder="Conversation, objections, next steps..."
+                ></textarea>
+              </label>
+              <div class="full btn-row">
+                <button class="primary" type="submit">
+                  💾 Save lead
+                </button>
+                <button
+                  class="secondary"
+                  type="button"
+                  id="lead-reset-btn"
+                >
+                  ➕ New / Clear
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <span class="badge">Lead list</span>
+                <input
+                  id="lead-search"
+                  type="text"
+                  placeholder="Search name / phone / vehicle"
+                />
+                <select id="lead-filter-status">
+                  <option value="">All statuses</option>
+                  <option value="New">New</option>
+                  <option value="Contacted">Contacted</option>
+                  <option value="Appointment">Appointment</option>
+                  <option value="Test Drive">Test Drive</option>
+                  <option value="Negotiation">Negotiation</option>
+                  <option value="Sold">Sold</option>
+                  <option value="Lost">Lost</option>
+                </select>
+              </div>
+              <div class="toolbar-group">
+                <button
+                  class="ghost small"
+                  type="button"
+                  id="lead-export-btn"
+                >
+                  ⬇️ Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Contact</th>
+                    <th>Vehicle</th>
+                    <th>Source</th>
+                    <th>Status</th>
+                    <th>Assigned</th>
+                    <th>Date</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="lead-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CRM SECTION -->
+      <section id="crm">
+        <div class="section-header">
+          <div>
+            <h2>Customer CRM</h2>
+            <div class="section-subtitle">
+              Auto-built from leads. One row per customer, showing their latest
+              journey.
+            </div>
+          </div>
+          <div class="chip-row">
+            <span class="chip">Driven by the Leads tab – keep that clean.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <span class="badge">Customers</span>
+              <input
+                id="crm-search"
+                type="text"
+                placeholder="Search customer / phone / email"
+              />
+            </div>
+          </div>
+          <div class="table-container" style="max-height: 420px">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Contact</th>
+                  <th>Last vehicle</th>
+                  <th>Last status</th>
+                  <th>First seen</th>
+                  <th>Last touch</th>
+                  <th>Total leads</th>
+                </tr>
+              </thead>
+              <tbody id="crm-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS SECTION -->
+      <section id="reports">
+        <div class="section-header">
+          <div>
+            <h2>Reports & KPIs</h2>
+            <div class="section-subtitle">
+              High-level view of stock and lead performance based on the data in
+              this browser.
+            </div>
+          </div>
+          <div class="chip-row">
+            <span class="chip">All numbers update instantly from Stock & Leads.</span>
+          </div>
+        </div>
+
+        <div class="kpi-row" id="report-kpis">
+          <!-- Filled by JS -->
+        </div>
+
+        <div class="layout-grid">
+          <div class="card">
+            <h3>Lead status breakdown</h3>
+            <div class="table-container" style="max-height: 260px">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Count</th>
+                    <th>% of total</th>
+                  </tr>
+                </thead>
+                <tbody id="report-lead-status-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Lead source breakdown</h3>
+            <div class="table-container" style="max-height: 260px">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Source</th>
+                    <th>Count</th>
+                    <th>Sold</th>
+                    <th>Conversion</th>
+                  </tr>
+                </thead>
+                <tbody id="report-lead-source-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS SECTION -->
+      <section id="settings">
+        <div class="section-header">
+          <div>
+            <h2>Settings</h2>
+            <div class="section-subtitle">
+              Change basic branding and manage local data for this device.
+            </div>
+          </div>
+        </div>
+
+        <div class="layout-grid">
+          <div class="card">
+            <h3>Branding & Display</h3>
+            <form id="settingsForm">
+              <label class="full">
+                Dealership name
+                <input
+                  id="settings-dealer-name"
+                  type="text"
+                  placeholder="e.g. Parko's Used Cars"
+                />
+              </label>
+              <div class="full inline-hint">
+                This appears at the top of the app only on this device.
+              </div>
+              <div class="full">
+                <label>
+                  Theme
+                  <select id="settings-theme">
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                  </select>
+                </label>
+              </div>
+              <div class="full btn-row">
+                <button class="primary" type="submit">
+                  💾 Save settings
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Data & Safety</h3>
+            <p class="muted">
+              All information is stored locally in this browser using
+              <strong>localStorage</strong>. If you clear browser data or switch
+              devices, you’ll lose it unless you export CSV backups.
+            </p>
+            <p class="muted">
+              Use the Export buttons in Stock & Leads to save CSV copies on a
+              regular basis (e.g. weekly).
+            </p>
+            <div class="btn-row" style="margin-top: 8px">
+              <button class="danger" type="button" id="reset-data-btn">
+                🧨 Reset ALL local data
+              </button>
+            </div>
+            <p class="danger-text">
+              This will permanently delete Stock and Leads stored in this
+              browser only. It does not touch any files in OneDrive.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // --- Local Storage Keys ---
+    const LS_STOCK_KEY = "indieDealer_stock";
+    const LS_LEADS_KEY = "indieDealer_leads";
+    const LS_SETTINGS_KEY = "indieDealer_settings";
+
+    // --- State ---
+    let stockItems = [];
+    let leads = [];
+    let settings = {
+      dealerName: "Indie Dealer Lite",
+      theme: "dark",
+    };
+
+    // Utility: generate simple ID
+    function generateId(prefix) {
+      return (
+        prefix +
+        "_" +
+        Math.random().toString(36).substring(2, 8) +
+        "_" +
+        Date.now().toString(36)
+      );
+    }
+
+    // Utility: load from localStorage
+    function loadState() {
+      try {
+        const s = localStorage.getItem(LS_STOCK_KEY);
+        const l = localStorage.getItem(LS_LEADS_KEY);
+        const st = localStorage.getItem(LS_SETTINGS_KEY);
+        stockItems = s ? JSON.parse(s) : [];
+        leads = l ? JSON.parse(l) : [];
+        settings = st
+          ? { dealerName: "Indie Dealer Lite", theme: "dark", ...JSON.parse(st) }
+          : { dealerName: "Indie Dealer Lite", theme: "dark" };
+      } catch (e) {
+        console.error("Error loading state", e);
+        stockItems = [];
+        leads = [];
+      }
+    }
+
+    function saveStock() {
+      localStorage.setItem(LS_STOCK_KEY, JSON.stringify(stockItems));
+    }
+
+    function saveLeads() {
+      localStorage.setItem(LS_LEADS_KEY, JSON.stringify(leads));
+    }
+
+    function saveSettings() {
+      localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    // --- Theme ---
+    function applyTheme() {
+      document.body.setAttribute("data-theme", settings.theme || "dark");
+      const toggle = document.getElementById("themeToggle");
+      if (toggle) {
+        const spans = toggle.querySelectorAll("span");
+        spans.forEach((span) => {
+          const opt = span.getAttribute("data-theme-option");
+          span.classList.toggle("active", opt === settings.theme);
+        });
+      }
+      const themeSelect = document.getElementById("settings-theme");
+      if (themeSelect) {
+        themeSelect.value = settings.theme || "dark";
+      }
+    }
+
+    // --- Header Dealer Name ---
+    function applyDealerName() {
+      const el = document.getElementById("dealership-name");
+      const input = document.getElementById("settings-dealer-name");
+      if (el) el.textContent = settings.dealerName || "Indie Dealer Lite";
+      if (input) input.value = settings.dealerName || "";
+    }
+
+    // --- Section switching ---
+    function initNav() {
+      const buttons = document.querySelectorAll("nav button");
+      const sections = document.querySelectorAll("main section");
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-section");
+          buttons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          sections.forEach((sec) => {
+            sec.classList.toggle("active", sec.id === target);
+          });
+        });
+      });
+    }
+
+    // --- Stock Rendering ---
+    function renderStockTable() {
+      const tbody = document.getElementById("stock-table-body");
+      const searchVal = (
+        document.getElementById("stock-search").value || ""
+      ).toLowerCase();
+      const filterStatus = document.getElementById("stock-filter-status").value;
+
+      tbody.innerHTML = "";
+
+      const today = new Date();
+
+      const filtered = stockItems.filter((item) => {
+        const matchSearch =
+          item.stockNumber.toLowerCase().includes(searchVal) ||
+          (item.make + " " + item.model + " " + item.variant)
+            .toLowerCase()
+            .includes(searchVal);
+        const matchStatus = filterStatus
+          ? item.status === filterStatus
+          : true;
+        return matchSearch && matchStatus;
+      });
+
+      filtered
+        .sort((a, b) => {
+          // sort newer acquired first
+          const da = a.acquiredDate || "";
+          const db = b.acquiredDate || "";
+          return (db || "").localeCompare(da || "");
+        })
+        .forEach((item) => {
+          const tr = document.createElement("tr");
+
+          const gross =
+            (item.price || 0) && (item.cost || 0)
+              ? Number(item.price) - Number(item.cost)
+              : null;
+
+          let daysInStock = "";
+          if (item.acquiredDate) {
+            const d = new Date(item.acquiredDate);
+            if (!isNaN(d)) {
+              const diff = today - d;
+              daysInStock = Math.floor(diff / (1000 * 60 * 60 * 24));
+            }
+          }
+
+          const statusClass =
+            item.status === "Retail"
+              ? "status-retail"
+              : item.status === "Wholesale"
+              ? "status-wholesale"
+              : item.status === "Sold"
+              ? "status-sold"
+              : "status-recon";
+
+          tr.innerHTML = `
+          <td>${item.stockNumber || "-"}</td>
+          <td>${(item.make || "") + " " + (item.model || "")}</td>
+          <td>${item.year || ""}</td>
+          <td>${item.odometer ? Number(item.odometer).toLocaleString() : ""}</td>
+          <td><span class="status-pill ${statusClass}">${
+            item.status || ""
+          }</span></td>
+          <td>${
+            item.price ? Number(item.price).toLocaleString() : ""
+          }</td>
+          <td>${gross !== null ? gross.toLocaleString() : ""}</td>
+          <td>${daysInStock !== "" ? daysInStock : ""}</td>
+          <td>
+            <button class="ghost small" data-edit-stock="${item.id}">Edit</button>
+            <button class="ghost small" data-delete-stock="${item.id}">✕</button>
+          </td>
+        `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    function resetStockForm() {
+      document.getElementById("stock-id").value = "";
+      document.getElementById("stock-stockNumber").value = "";
+      document.getElementById("stock-status").value = "Retail";
+      document.getElementById("stock-make").value = "";
+      document.getElementById("stock-model").value = "";
+      document.getElementById("stock-variant").value = "";
+      document.getElementById("stock-year").value = "";
+      document.getElementById("stock-odometer").value = "";
+      document.getElementById("stock-price").value = "";
+      document.getElementById("stock-cost").value = "";
+      document.getElementById("stock-acquired").value = "";
+      document.getElementById("stock-notes").value = "";
+      document.getElementById("stock-form-title").textContent = "Add Vehicle";
+    }
+
+    function handleStockFormSubmit(e) {
+      e.preventDefault();
+      const idField = document.getElementById("stock-id").value;
+      const item = {
+        id: idField || generateId("stock"),
+        stockNumber:
+          document.getElementById("stock-stockNumber").value.trim() || "-",
+        status: document.getElementById("stock-status").value || "Retail",
+        make: document.getElementById("stock-make").value.trim(),
+        model: document.getElementById("stock-model").value.trim(),
+        variant: document.getElementById("stock-variant").value.trim(),
+        year: document.getElementById("stock-year").value
+          ? Number(document.getElementById("stock-year").value)
+          : "",
+        odometer: document.getElementById("stock-odometer").value
+          ? Number(document.getElementById("stock-odometer").value)
+          : "",
+        price: document.getElementById("stock-price").value
+          ? Number(document.getElementById("stock-price").value)
+          : "",
+        cost: document.getElementById("stock-cost").value
+          ? Number(document.getElementById("stock-cost").value)
+          : "",
+        acquiredDate:
+          document.getElementById("stock-acquired").value || "",
+        notes: document.getElementById("stock-notes").value.trim(),
+      };
+
+      const index = stockItems.findIndex((s) => s.id === item.id);
+      if (index >= 0) {
+        stockItems[index] = item;
+      } else {
+        stockItems.push(item);
+      }
+      saveStock();
+      renderStockTable();
+      updateReports();
+      resetStockForm();
+    }
+
+    function handleStockTableClick(e) {
+      const editId = e.target.getAttribute("data-edit-stock");
+      const delId = e.target.getAttribute("data-delete-stock");
+      if (editId) {
+        const item = stockItems.find((s) => s.id === editId);
+        if (item) {
+          document.getElementById("stock-id").value = item.id;
+          document.getElementById("stock-stockNumber").value =
+            item.stockNumber || "";
+          document.getElementById("stock-status").value =
+            item.status || "Retail";
+          document.getElementById("stock-make").value = item.make || "";
+          document.getElementById("stock-model").value = item.model || "";
+          document.getElementById("stock-variant").value =
+            item.variant || "";
+          document.getElementById("stock-year").value =
+            item.year || "";
+          document.getElementById("stock-odometer").value =
+            item.odometer || "";
+          document.getElementById("stock-price").value =
+            item.price || "";
+          document.getElementById("stock-cost").value =
+            item.cost || "";
+          document.getElementById("stock-acquired").value =
+            item.acquiredDate || "";
+          document.getElementById("stock-notes").value =
+            item.notes || "";
+          document.getElementById("stock-form-title").textContent =
+            "Edit Vehicle";
+        }
+      }
+      if (delId) {
+        if (
+          confirm(
+            "Delete this vehicle from local stock? This cannot be undone."
+          )
+        ) {
+          stockItems = stockItems.filter((s) => s.id !== delId);
+          saveStock();
+          renderStockTable();
+          updateReports();
+        }
+      }
+    }
+
+    function exportStockCSV() {
+      if (!stockItems.length) {
+        alert("No stock to export yet.");
+        return;
+      }
+      const headers = [
+        "id",
+        "stockNumber",
+        "status",
+        "make",
+        "model",
+        "variant",
+        "year",
+        "odometer",
+        "price",
+        "cost",
+        "acquiredDate",
+        "notes",
+      ];
+      const rows = stockItems.map((s) =>
+        headers
+          .map((h) => {
+            const val = s[h] !== undefined && s[h] !== null ? s[h] : "";
+            const str = String(val).replace(/"/g, '""');
+            return `"${str}"`;
+          })
+          .join(",")
+      );
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const date = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      a.download = `IndieDealer_Stock_${date.getFullYear()}-${pad(
+        date.getMonth() + 1
+      )}-${pad(date.getDate())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // --- Leads Rendering ---
+    function renderLeadTable() {
+      const tbody = document.getElementById("lead-table-body");
+      const searchVal = (document.getElementById("lead-search").value || "")
+        .toLowerCase();
+      const filterStatus = document.getElementById("lead-filter-status")
+        .value;
+
+      tbody.innerHTML = "";
+
+      const filtered = leads.filter((lead) => {
+        const matchSearch =
+          (lead.name || "").toLowerCase().includes(searchVal) ||
+          (lead.phone || "").toLowerCase().includes(searchVal) ||
+          (lead.vehicle || "").toLowerCase().includes(searchVal);
+        const matchStatus = filterStatus
+          ? lead.status === filterStatus
+          : true;
+        return matchSearch && matchStatus;
+      });
+
+      filtered
+        .sort((a, b) => {
+          const da = a.date || "";
+          const db = b.date || "";
+          return (db || "").localeCompare(da || "");
+        })
+        .forEach((lead) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+          <td>${lead.name || "-"}</td>
+          <td>
+            <div>${lead.phone || ""}</div>
+            <div class="muted">${lead.email || ""}</div>
+          </td>
+          <td>${lead.vehicle || ""}</td>
+          <td>${lead.source || ""}</td>
+          <td>${lead.status || ""}</td>
+          <td>${lead.assigned || ""}</td>
+          <td>${lead.date || ""}</td>
+          <td>
+            <button class="ghost small" data-edit-lead="${lead.id}">Edit</button>
+            <button class="ghost small" data-delete-lead="${lead.id}">✕</button>
+          </td>
+        `;
+          tbody.appendChild(tr);
+        });
+
+      renderCRMTable(); // CRM derives from leads
+      updateReports();
+    }
+
+    function resetLeadForm() {
+      document.getElementById("lead-id").value = "";
+      document.getElementById("lead-name").value = "";
+      document.getElementById("lead-phone").value = "";
+      document.getElementById("lead-email").value = "";
+      document.getElementById("lead-source").value = "";
+      document.getElementById("lead-vehicle").value = "";
+      document.getElementById("lead-status").value = "New";
+      document.getElementById("lead-assigned").value = "";
+      document.getElementById("lead-date").value = "";
+      document.getElementById("lead-notes").value = "";
+      document.getElementById("lead-form-title").textContent = "Add Lead";
+    }
+
+    function handleLeadFormSubmit(e) {
+      e.preventDefault();
+      const idField = document.getElementById("lead-id").value;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const lead = {
+        id: idField || generateId("lead"),
+        name: document.getElementById("lead-name").value.trim(),
+        phone: document.getElementById("lead-phone").value.trim(),
+        email: document.getElementById("lead-email").value.trim(),
+        source: document.getElementById("lead-source").value || "",
+        vehicle: document.getElementById("lead-vehicle").value.trim(),
+        status: document.getElementById("lead-status").value || "New",
+        assigned: document.getElementById("lead-assigned").value.trim(),
+        date:
+          document.getElementById("lead-date").value.trim() || todayStr,
+        notes: document.getElementById("lead-notes").value.trim(),
+      };
+
+      const index = leads.findIndex((l) => l.id === lead.id);
+      if (index >= 0) {
+        leads[index] = lead;
+      } else {
+        leads.push(lead);
+      }
+      saveLeads();
+      renderLeadTable();
+      resetLeadForm();
+    }
+
+    function handleLeadTableClick(e) {
+      const editId = e.target.getAttribute("data-edit-lead");
+      const delId = e.target.getAttribute("data-delete-lead");
+      if (editId) {
+        const lead = leads.find((l) => l.id === editId);
+        if (lead) {
+          document.getElementById("lead-id").value = lead.id;
+          document.getElementById("lead-name").value = lead.name || "";
+          document.getElementById("lead-phone").value =
+            lead.phone || "";
+          document.getElementById("lead-email").value =
+            lead.email || "";
+          document.getElementById("lead-source").value =
+            lead.source || "";
+          document.getElementById("lead-vehicle").value =
+            lead.vehicle || "";
+          document.getElementById("lead-status").value =
+            lead.status || "New";
+          document.getElementById("lead-assigned").value =
+            lead.assigned || "";
+          document.getElementById("lead-date").value = lead.date || "";
+          document.getElementById("lead-notes").value =
+            lead.notes || "";
+          document.getElementById("lead-form-title").textContent =
+            "Edit Lead";
+        }
+      }
+      if (delId) {
+        if (
+          confirm(
+            "Delete this lead from local storage? This cannot be undone."
+          )
+        ) {
+          leads = leads.filter((l) => l.id !== delId);
+          saveLeads();
+          renderLeadTable();
+        }
+      }
+    }
+
+    function exportLeadsCSV() {
+      if (!leads.length) {
+        alert("No leads to export yet.");
+        return;
+      }
+      const headers = [
+        "id",
+        "name",
+        "phone",
+        "email",
+        "source",
+        "vehicle",
+        "status",
+        "assigned",
+        "date",
+        "notes",
+      ];
+      const rows = leads.map((l) =>
+        headers
+          .map((h) => {
+            const val = l[h] !== undefined && l[h] !== null ? l[h] : "";
+            const str = String(val).replace(/"/g, '""');
+            return `"${str}"`;
+          })
+          .join(",")
+      );
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const date = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      a.download = `IndieDealer_Leads_${date.getFullYear()}-${pad(
+        date.getMonth() + 1
+      )}-${pad(date.getDate())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // --- CRM Rendering (derived from leads) ---
+    function renderCRMTable() {
+      const tbody = document.getElementById("crm-table-body");
+      const searchVal = (document.getElementById("crm-search").value || "")
+        .toLowerCase();
+      tbody.innerHTML = "";
+
+      const customerMap = new Map();
+
+      leads.forEach((l) => {
+        const key =
+          (l.email || "").toLowerCase() ||
+          (l.phone || "").toLowerCase() ||
+          (l.name || "").toLowerCase();
+        if (!key) return;
+        if (!customerMap.has(key)) {
+          customerMap.set(key, {
+            name: l.name || "",
+            phone: l.phone || "",
+            email: l.email || "",
+            firstSeen: l.date || "",
+            lastTouch: l.date || "",
+            lastStatus: l.status || "",
+            lastVehicle: l.vehicle || "",
+            totalLeads: 1,
+          });
+        } else {
+          const c = customerMap.get(key);
+          c.totalLeads += 1;
+          // date comparisons
+          if (!c.firstSeen || (l.date && l.date < c.firstSeen)) {
+            c.firstSeen = l.date;
+          }
+          if (!c.lastTouch || (l.date && l.date > c.lastTouch)) {
+            c.lastTouch = l.date;
+            c.lastStatus = l.status || c.lastStatus;
+            c.lastVehicle = l.vehicle || c.lastVehicle;
+          }
+          customerMap.set(key, c);
+        }
+      });
+
+      let customers = Array.from(customerMap.values());
+
+      if (searchVal) {
+        customers = customers.filter((c) => {
+          return (
+            (c.name || "").toLowerCase().includes(searchVal) ||
+            (c.phone || "").toLowerCase().includes(searchVal) ||
+            (c.email || "").toLowerCase().includes(searchVal)
+          );
+        });
+      }
+
+      customers
+        .sort((a, b) => (b.lastTouch || "").localeCompare(a.lastTouch || ""))
+        .forEach((c) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+          <td>${c.name || "-"}</td>
+          <td>
+            <div>${c.phone || ""}</div>
+            <div class="muted">${c.email || ""}</div>
+          </td>
+          <td>${c.lastVehicle || ""}</td>
+          <td>${c.lastStatus || ""}</td>
+          <td>${c.firstSeen || ""}</td>
+          <td>${c.lastTouch || ""}</td>
+          <td>${c.totalLeads}</td>
+        `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    // --- Reports ---
+    function updateReports() {
+      const kpiContainer = document.getElementById("report-kpis");
+
+      const inStock = stockItems.filter((s) => s.status !== "Sold");
+      const soldStock = stockItems.filter((s) => s.status === "Sold");
+
+      const today = new Date();
+      const daysArr = inStock
+        .filter((s) => s.acquiredDate)
+        .map((s) => {
+          const d = new Date(s.acquiredDate);
+          if (isNaN(d)) return null;
+          return Math.floor(
+            (today - d) / (1000 * 60 * 60 * 24)
+          );
+        })
+        .filter((n) => n !== null);
+
+      const avgDays =
+        daysArr.length > 0
+          ? Math.round(
+              daysArr.reduce((a, b) => a + b, 0) / daysArr.length
+            )
+          : 0;
+
+      const totalLeads = leads.length;
+      const soldLeads = leads.filter((l) => l.status === "Sold");
+      const conversion =
+        totalLeads > 0
+          ? ((soldLeads.length / totalLeads) * 100).toFixed(1)
+          : "0.0";
+
+      const totalStockGross = stockItems.reduce((sum, s) => {
+        if (s.price && s.cost) {
+          return sum + (Number(s.price) - Number(s.cost));
+        }
+        return sum;
+      }, 0);
+
+      kpiContainer.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Vehicles in stock</div>
+        <div class="kpi-value">${inStock.length}</div>
+        <div class="kpi-sub">Total vehicles: ${
+          stockItems.length
+        } (Sold: ${soldStock.length})</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg. days in stock*</div>
+        <div class="kpi-value">${avgDays}</div>
+        <div class="kpi-sub">Based on vehicles with an acquired date.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Lead conversion</div>
+        <div class="kpi-value">${conversion}%</div>
+        <div class="kpi-sub">Sold leads: ${
+          soldLeads.length
+        } / ${totalLeads || 0}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Indicative total stock gross*</div>
+        <div class="kpi-value">${
+          totalStockGross ? totalStockGross.toLocaleString() : "0"
+        }</div>
+        <div class="kpi-sub">List - Cost across all vehicles.</div>
+      </div>
+    `;
+
+      // Lead status breakdown
+      const statusBody = document.getElementById(
+        "report-lead-status-body"
+      );
+      statusBody.innerHTML = "";
+      const statusCounts = {};
+      leads.forEach((l) => {
+        const s = l.status || "Unknown";
+        statusCounts[s] = (statusCounts[s] || 0) + 1;
+      });
+      const statuses = Object.keys(statusCounts).sort();
+      statuses.forEach((s) => {
+        const count = statusCounts[s];
+        const pct =
+          totalLeads > 0
+            ? ((count / totalLeads) * 100).toFixed(1)
+            : "0.0";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+        <td>${s}</td>
+        <td>${count}</td>
+        <td>${pct}%</td>
+      `;
+        statusBody.appendChild(tr);
+      });
+
+      // Lead source breakdown
+      const sourceBody = document.getElementById(
+        "report-lead-source-body"
+      );
+      sourceBody.innerHTML = "";
+      const sourceCounts = {};
+      const sourceSoldCounts = {};
+      leads.forEach((l) => {
+        const src = l.source || "Unknown";
+        sourceCounts[src] = (sourceCounts[src] || 0) + 1;
+        if (l.status === "Sold") {
+          sourceSoldCounts[src] = (sourceSoldCounts[src] || 0) + 1;
+        }
+      });
+      const sources = Object.keys(sourceCounts).sort();
+      sources.forEach((src) => {
+        const total = sourceCounts[src];
+        const sold = sourceSoldCounts[src] || 0;
+        const conv =
+          total > 0 ? ((sold / total) * 100).toFixed(1) : "0.0";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+        <td>${src}</td>
+        <td>${total}</td>
+        <td>${sold}</td>
+        <td>${conv}%</td>
+      `;
+        sourceBody.appendChild(tr);
+      });
+    }
+
+    // --- Settings ---
+    function initSettingsForm() {
+      const form = document.getElementById("settingsForm");
+      if (!form) return;
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name =
+          document.getElementById("settings-dealer-name").value.trim() ||
+          "Indie Dealer Lite";
+        const theme = document.getElementById("settings-theme").value;
+        settings.dealerName = name;
+        settings.theme = theme || "dark";
+        saveSettings();
+        applyDealerName();
+        applyTheme();
+      });
+
+      document.getElementById("reset-data-btn").addEventListener(
+        "click",
+        () => {
+          if (
+            confirm(
+              "This will delete ALL local stock, leads, and settings in THIS browser. This does NOT touch any files in OneDrive.\n\nAre you sure?"
+            )
+          ) {
+            localStorage.removeItem(LS_STOCK_KEY);
+            localStorage.removeItem(LS_LEADS_KEY);
+            // keep settings so branding/theme isn't nuked unless they wipe browser
+            stockItems = [];
+            leads = [];
+            renderStockTable();
+            renderLeadTable();
+            renderCRMTable();
+            updateReports();
+            resetStockForm();
+            resetLeadForm();
+          }
+        }
+      );
+    }
+
+    // --- Theme Toggle button ---
+    function initThemeToggle() {
+      const toggle = document.getElementById("themeToggle");
+      if (!toggle) return;
+      toggle.addEventListener("click", () => {
+        settings.theme = settings.theme === "dark" ? "light" : "dark";
+        saveSettings();
+        applyTheme();
+      });
+    }
+
+    // --- Listeners & Init ---
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      applyTheme();
+      applyDealerName();
+      initNav();
+      initThemeToggle();
+      initSettingsForm();
+
+      // Stock
+      document
+        .getElementById("stockForm")
+        .addEventListener("submit", handleStockFormSubmit);
+      document
+        .getElementById("stock-reset-btn")
+        .addEventListener("click", resetStockForm);
+      document
+        .getElementById("stock-table-body")
+        .addEventListener("click", handleStockTableClick);
+      document
+        .getElementById("stock-search")
+        .addEventListener("input", renderStockTable);
+      document
+        .getElementById("stock-filter-status")
+        .addEventListener("change", renderStockTable);
+      document
+        .getElementById("stock-export-btn")
+        .addEventListener("click", exportStockCSV);
+
+      // Leads
+      document
+        .getElementById("leadForm")
+        .addEventListener("submit", handleLeadFormSubmit);
+      document
+        .getElementById("lead-reset-btn")
+        .addEventListener("click", resetLeadForm);
+      document
+        .getElementById("lead-table-body")
+        .addEventListener("click", handleLeadTableClick);
+      document
+        .getElementById("lead-search")
+        .addEventListener("input", renderLeadTable);
+      document
+        .getElementById("lead-filter-status")
+        .addEventListener("change", renderLeadTable);
+      document
+        .getElementById("lead-export-btn")
+        .addEventListener("click", exportLeadsCSV);
+
+      // CRM
+      document
+        .getElementById("crm-search")
+        .addEventListener("input", renderCRMTable);
+
+      // First render
+      renderStockTable();
+      renderLeadTable();
+      renderCRMTable();
+      updateReports();
+    });
+  </script>
+</body>
+</html>
